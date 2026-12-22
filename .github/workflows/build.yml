@@ -73,7 +73,7 @@ jobs:
           }
           case "${{ runner.os }}" in
             Windows)
-              mkdir smoke && unzip -q out/Inlay-portable-*.zip -d smoke
+              pwsh -NoProfile -Command "Expand-Archive -Path out/Inlay-portable-*.zip -DestinationPath smoke"
               alive smoke/Inlay/Inlay.exe
               test -d smoke/Inlay/inlay-data && echo "OK: portable data folder created"
               ;;
