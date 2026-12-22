@@ -1,0 +1,36 @@
+name: Something doesn't work
+description: A bug, a crash, a scan that goes to the wrong part, something that looks wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what you got instead. Screenshots help. English or Spanish.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Inlay version
+      description: The version in the name of the file you downloaded
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options:
+        - Windows (portable)
+        - Windows (installed)
+        - macOS
+        - Linux (AppImage)
+        - Linux (.deb / .rpm)
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: The scans involved (if any)
+      description: Their file names and sizes in pixels, and the kind of case. The names are usually enough; please don't upload whole album scans.

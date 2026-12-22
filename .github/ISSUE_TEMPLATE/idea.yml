@@ -1,0 +1,11 @@
+name: An idea
+description: Something Inlay could do, or do better
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What you'd like and why. For a new kind of case, a photo or its sizes in mm help a lot.
+    validations:
+      required: true

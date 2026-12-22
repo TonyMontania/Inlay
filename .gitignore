@@ -1,0 +1,19 @@
+node_modules/
+/dist/
+src-tauri/target/
+src-tauri/gen/
+
+# Local builds and what the app saves next to itself
+/portable/
+inlay-data/
+
+# Logo proposals
+/design/
+
+# Editors and tools
+.claude/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
