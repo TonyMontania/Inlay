@@ -55,7 +55,7 @@ Every text is in `src/lib/lang/en.ts` and `es.ts`, with the same keys (a test ch
 
 ## README pictures
 
-With `npm run dev` running, `node dev/screenshots.mjs` takes them again with made-up albums (it uses Edge or Chrome), and `python dev/make_social.py` makes the social preview. Please don't add real album scans to the repository: the artwork belongs to its owners.
+With `npm run dev` running, `node dev/screenshots.mjs` takes them in Edge or Chrome, with a made-up album or, with `--album=<folder>`, with your own scans; `python dev/make_social.py` makes the social preview. Please don't add album scans to the repository: the artwork belongs to its owners.
 
 ## Releases
 

@@ -31,7 +31,7 @@ Drop in a folder of album scans · get the real case, with its booklet, discs, s
 - **Yours, offline** — no accounts, no cloud, no telemetry. Your scans stay in your folders.
 
 <p align="center">
-  <img width="1280" alt="Inlay — a two-disc jewel case with its obi, built from scans" src="docs/screenshots/case.webp" />
+  <img width="1280" alt="Inlay — a three-disc case with its obi, built from scans" src="docs/screenshots/case.webp" />
 </p>
 
 ## Contents
@@ -94,7 +94,7 @@ Building from source? See [CONTRIBUTING.md](CONTRIBUTING.md#running-locally).
 
 </details>
 
-*The albums in these pictures are made up.*
+*In the pictures: VA-11 HALL-A Complete Sound Collection, music by Garoad for the game by Sukeban Games. Its artwork belongs to its owners and is only here to show the app. The other albums on the shelf are made up.*
 
 ## Why Inlay?
 

@@ -31,7 +31,7 @@ Soltá la carpeta con los scans de un álbum · aparece la caja de verdad, con s
 - **Tuyo y sin conexión** — sin cuentas, sin nube, sin telemetría. Tus scans quedan en tus carpetas.
 
 <p align="center">
-  <img width="1280" alt="Inlay — una jewel case de dos discos con su obi, armada con scans" src="docs/screenshots/case.webp" />
+  <img width="1280" alt="Inlay — una caja de tres discos con su obi, armada con scans" src="docs/screenshots/case.webp" />
 </p>
 
 ## Contenido
@@ -94,7 +94,7 @@ Inlay se desarrolla y se usa en Windows. Las versiones de macOS y Linux salen de
 
 </details>
 
-*Los álbumes de estas imágenes son inventados.*
+*En las imágenes: VA-11 HALL-A Complete Sound Collection, música de Garoad para el juego de Sukeban Games. El arte es de sus dueños y está solo para mostrar la app. Los demás álbumes del estante son inventados.*
 
 ## ¿Por qué Inlay?
 

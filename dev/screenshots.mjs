@@ -1,6 +1,6 @@
 // Takes the README pictures: opens the dev server (npm run dev) in a hidden Edge or Chrome, loads the made-up
 // albums of dev/demo-art.js and saves them in docs/screenshots.   Run: node dev/screenshots.mjs [name…]
-// With --album=<folder> --out=<folder> [--name=<title>] it takes them of that album instead, and leaves docs/screenshots alone.
+// With --album=<folder> --out=<folder> [--name=<title>] [--spread=<n>] it takes them of that album instead, and leaves docs/screenshots alone.
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -11,6 +11,7 @@ const args = process.argv.slice(2);
 const option = (name) => args.find((a) => a.startsWith(`--${name}=`))?.split("=").slice(1).join("=");
 const album = option("album");
 if (album && !option("out")) throw new Error("--album needs --out=<folder>");
+const title = album && (option("name") ?? basename(album));
 const OUT = album ? option("out") : join(ROOT, "docs/screenshots");
 const only = args.filter((a) => !a.startsWith("--"));
 const browser = [
@@ -75,7 +76,7 @@ try {
       const { nodeId } = await send("DOM.querySelector", { nodeId: root.nodeId, selector: "#album" });
       const files = readdirSync(album).filter((f) => /\.(jpe?g|png|webp)$/i.test(f)).map((f) => join(album, f));
       await send("DOM.setFileInputFiles", { nodeId, files });
-      await run(`await __inlay.ingest([...document.querySelector("#album").files], true, ${JSON.stringify(option("name") ?? basename(album))});`);
+      await run(`await __inlay.ingest([...document.querySelector("#album").files], true, ${JSON.stringify(title)});`);
       await sleep(5000);
     } else await run(`await __inlay.ingest(await demo.album(), true, "Marea Baja - Low Tide Radio"); __inlay.setFormat("cd-jewel", 2);`);
     await sleep(1500);
@@ -88,7 +89,7 @@ try {
   const SHOTS = {
     open: `__inlay.view("open");`,
     case: `__inlay.view("angle"); __inlay.viewer.setOpen(0);`,
-    booklet: `__inlay.setMode("booklet"); __inlay.viewer.turnPage(1);`,
+    booklet: `__inlay.setMode("booklet"); __inlay.viewer.turnPage(0, ${Number(option("spread") ?? 1)});`,
     discs: `__inlay.setMode("discs");`,
     layout: `__inlay.setMode("layout");`,
     guide: `__inlay.setMode("case"); dispatchEvent(new KeyboardEvent("keydown", { key: "g" }));`,
@@ -96,13 +97,21 @@ try {
       await new Promise((r) => setTimeout(r, 300));
       const input = [...document.querySelectorAll("input[webkitdirectory]")].at(-1);
       const files = await demo.shelf();
+      const name = ${JSON.stringify(album ? title : "")};
+      for (const f of document.querySelector("#album")?.files ?? []) files.push(Object.defineProperty(f, "webkitRelativePath", { value: "Collection/" + name + "/" + f.name }));
       Object.defineProperty(input, "files", { value: files });
       input.dispatchEvent(new Event("change", { bubbles: true }));
       await new Promise((r) => setTimeout(r, 2500));
       const c = document.querySelector(".s3d canvas"), b = c.getBoundingClientRect();
-      const at = { clientX: b.x + b.width * 0.5, clientY: b.y + b.height * 0.5, bubbles: true, pointerId: 1, button: 0 };
       c.setPointerCapture = () => {};
-      for (const e of ["pointermove", "pointerdown", "pointerup"]) c.dispatchEvent(new PointerEvent(e, at));`,
+      // Tries along the shelf until the wanted case comes out (any, for the made-up ones).
+      for (let x = 0.5; x < 0.95; x += 0.01) {
+        const at = { clientX: b.x + b.width * x, clientY: b.y + b.height * 0.55, bubbles: true, pointerId: 1, button: 0 };
+        for (const e of ["pointermove", "pointerdown", "pointerup"]) c.dispatchEvent(new PointerEvent(e, at));
+        await new Promise((r) => setTimeout(r, 60));
+        if (!name || document.querySelector(".s3d").innerText.includes(name)) break;
+      }
+      await new Promise((r) => setTimeout(r, 1500));`,
   };
   await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1.5, mobile: false });
   mkdirSync(OUT, { recursive: true });
