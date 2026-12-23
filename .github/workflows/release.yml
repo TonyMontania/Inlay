@@ -26,10 +26,11 @@ jobs:
             target: x86_64-pc-windows-msvc
             bundles: nsis,msi
             name: windows
-          # Both processors on one machine: GitHub is often short of macOS ones
-          - os: macos-latest
-            target: aarch64-apple-darwin
-            also: x86_64-apple-darwin
+          # Both processors on one Intel machine: GitHub is often short of the Apple Silicon ones
+          # (macos-latest), and then cancels the job without starting it
+          - os: macos-15-intel
+            target: x86_64-apple-darwin
+            also: aarch64-apple-darwin
             bundles: app,dmg
             name: macos
           - os: ubuntu-22.04
@@ -132,8 +133,11 @@ jobs:
               ;;
             macOS)
               for app in src-tauri/target/*-apple-darwin/release/bundle/macos/Inlay.app; do
-                file "$app/Contents/MacOS/inlay"
-                alive "$app/Contents/MacOS/inlay"
+                bin="$app/Contents/MacOS/inlay"
+                arch=$(lipo -archs "$bin")
+                echo "$app: $arch"
+                # An Intel Mac can't open the Apple Silicon build
+                if [ "$arch" = "$(uname -m)" ]; then alive "$bin"; else echo "Not opened: needs $arch"; fi
               done
               ;;
             Linux)
