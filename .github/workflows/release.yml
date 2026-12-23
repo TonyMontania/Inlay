@@ -1,0 +1,169 @@
+# Builds Inlay for Windows, macOS (Apple Silicon and Intel) and Linux.
+#
+#   Push a tag `v*`  → builds everything and publishes it as the GitHub Release of that tag, with
+#                      its section of CHANGELOG.md. If a draft for the tag exists it is filled in and
+#                      published, so the release keeps the author of the draft (see CONTRIBUTING.md).
+#   Run by hand      → only builds: the files stay as artifacts of the run.
+#
+# Nothing is signed: Windows SmartScreen and macOS Gatekeeper warn on first launch (see README).
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            bundles: nsis,msi
+            name: windows
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            bundles: app,dmg
+            name: macos-arm64
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            bundles: app,dmg
+            name: macos-x64
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            bundles: deb,rpm,appimage
+            name: linux
+    runs-on: ${{ matrix.os }}
+    env:
+      OUT: src-tauri/target/${{ matrix.target }}/release
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: The tag and the version must match
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./src-tauri/tauri.conf.json').version")"
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          key: ${{ matrix.target }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Linux libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev patchelf rpm file squashfs-tools zsync xvfb dbus-x11
+
+      - run: npm ci
+      - run: npx tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
+
+      # Tauri packs AppRun.wrapped as 0770, so launchers that mount the AppImage themselves get
+      # "Permission denied" for everyone but the builder. Repacked with readable permissions, and with
+      # update information and a .zsync, so AppImageUpdate downloads only what changed.
+      - name: Repack the AppImage
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          appimage=$(realpath $OUT/bundle/appimage/*.AppImage)
+          name=$(basename "$appimage")
+          version=$(node -p "require('./package.json').version")
+          info="gh-releases-zsync|${GITHUB_REPOSITORY_OWNER}|${GITHUB_REPOSITORY#*/}|latest|${name/$version/*}.zsync"
+          curl -fsSL -o /tmp/appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x /tmp/appimagetool "$appimage"
+          cd "$(mktemp -d)"
+          "$appimage" --appimage-extract > /dev/null
+          chmod -R u+rwX,go+rX,go-w squashfs-root
+          chmod 755 squashfs-root/AppRun squashfs-root/AppRun.wrapped
+          /tmp/appimagetool --appimage-extract-and-run -u "$info" squashfs-root "$name"
+          cp "$name" "$name.zsync" "$(dirname "$appimage")/"
+          # Check the packed modes and the update information
+          unsquashfs -o "$("$appimage" --appimage-offset)" -lln "$appimage" > list.txt
+          awk '
+            $1 ~ /^d/ && (substr($1,8,1) != "r" || substr($1,10,1) != "x") { print "not readable by all: " $NF; bad = 1 }
+            $1 ~ /^-/ && $NF ~ /squashfs-root\/(AppRun|AppRun\.wrapped|usr\/bin\/[^\/]+)$/ && substr($1,10,1) != "x" { print "not executable by all: " $NF; bad = 1 }
+            END { exit bad }' list.txt
+          test "$("$appimage" --appimage-updateinformation)" = "$info"
+
+      - name: Collect the files
+        shell: bash
+        run: |
+          version=$(node -p "require('./package.json').version")
+          mkdir -p out
+          case "$RUNNER_OS" in
+            Windows)
+              cp $OUT/bundle/nsis/*-setup.exe $OUT/bundle/msi/*.msi out/
+              mkdir -p zip/Inlay
+              cp $OUT/inlay.exe zip/Inlay/Inlay.exe
+              cp packaging/portable/README.txt zip/Inlay/
+              pwsh -NoProfile -Command "Compress-Archive -Path zip/Inlay -DestinationPath out/Inlay_${version}_windows-portable.zip"
+              ;;
+            macOS) cp $OUT/bundle/dmg/*.dmg out/ ;;
+            Linux) cp $OUT/bundle/deb/*.deb $OUT/bundle/rpm/*.rpm $OUT/bundle/appimage/*.AppImage* out/ ;;
+          esac
+          ls -la out
+
+      # Opens the app for a few seconds: it has to start and stay open
+      - name: Smoke test
+        shell: bash
+        run: |
+          alive() {
+            "$@" & PID=$!
+            sleep 15
+            if kill -0 $PID 2>/dev/null; then echo "OK: still running"; kill $PID; else wait $PID; echo "FAILED: exited early ($?)"; exit 1; fi
+          }
+          case "$RUNNER_OS" in
+            Windows)
+              pwsh -NoProfile -Command "Expand-Archive -Path out/Inlay_*_windows-portable.zip -DestinationPath smoke"
+              alive smoke/Inlay/Inlay.exe
+              test -d smoke/Inlay/inlay-data && echo "OK: portable data folder created"
+              ;;
+            macOS) alive $OUT/bundle/macos/Inlay.app/Contents/MacOS/inlay ;;
+            Linux)
+              chmod +x out/*.AppImage
+              alive xvfb-run -a dbus-run-session -- out/*.AppImage --appimage-extract-and-run
+              ;;
+          esac
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inlay-${{ matrix.name }}
+          path: out/*
+          if-no-files-found: error
+
+  # Only when every system built and started
+  publish:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Publish the release
+        run: |
+          awk -v tag="$GITHUB_REF_NAME" '/^## / { if (on) exit; if ($2 == tag) { on = 1; next } } on' CHANGELOG.md > notes.md
+          test -s notes.md || { echo "CHANGELOG.md has no section $GITHUB_REF_NAME"; exit 1; }
+          gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1 ||
+            gh release create "$GITHUB_REF_NAME" --verify-tag --draft --title "$GITHUB_REF_NAME" --notes-file notes.md
+          gh release upload "$GITHUB_REF_NAME" out/* --clobber
+          gh release edit "$GITHUB_REF_NAME" --draft=false --latest

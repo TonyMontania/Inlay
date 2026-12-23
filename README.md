@@ -52,22 +52,54 @@ Drop in a folder of album scans · get the real case, with its booklet, discs, s
 
 | OS | Quickest way |
 | --- | --- |
-| **Windows** | [Portable `.zip`](https://github.com/TonyMontania/Inlay/releases/latest) — or the `-setup.exe` installer |
-| **macOS** | [`.dmg`](https://github.com/TonyMontania/Inlay/releases/latest) — one build for Apple Silicon and Intel |
+| **Windows** | [`-setup.exe` installer](https://github.com/TonyMontania/Inlay/releases/latest) — or the portable `.zip` |
+| **macOS** | [`.dmg`](https://github.com/TonyMontania/Inlay/releases/latest) — `aarch64` for Apple Silicon, `x64` for Intel |
 | **Linux** | [`.AppImage`](https://github.com/TonyMontania/Inlay/releases/latest), `.deb` or `.rpm` |
 
-Builds are unsigned, so Windows SmartScreen and macOS Gatekeeper show a one-time warning on first launch.
+Builds are unsigned, so Windows SmartScreen and macOS Gatekeeper show a one-time warning on first launch. Details for every package are below.
 
 <details>
-<summary><b>Notes for each system</b></summary>
+<summary><b>Windows — all packages</b></summary>
 
-- **Windows** — extract the ZIP anywhere (a folder, another drive, a USB stick) and run `Inlay.exe`. Windows 10 21H2+ and Windows 11 already have WebView2; on older builds install the [Evergreen runtime](https://developer.microsoft.com/microsoft-edge/webview2/) once.
-- **macOS** — drag Inlay to Applications. If macOS says it can't be opened, run `xattr -cr /Applications/Inlay.app` once in the Terminal: it clears the quarantine flag of the download.
-- **Linux** — `chmod +x` the AppImage and run it. Ubuntu 22.04+ needs `libfuse2`; without FUSE, add `--appimage-extract-and-run`.
-
-Inlay is developed and used on Windows. The macOS and Linux builds come from the same code but get less testing: [reports](https://github.com/TonyMontania/Inlay/issues) are welcome.
+| Package | File | Command | Notes |
+| --- | --- | --- | --- |
+| **NSIS installer** | `Inlay_<version>_x64-setup.exe` | double-click | Per-user, no admin. Recommended default. |
+| **MSI installer** | `Inlay_<version>_x64_en-US.msi` | `msiexec /i Inlay_<version>_x64_en-US.msi /qb` | For group-policy / SCCM / Intune rollouts. |
+| **Portable ZIP** | `Inlay_<version>_windows-portable.zip` | extract, run `Inlay.exe` | Anywhere: a folder, another drive, a USB stick. Windows 10 21H2+ and every Windows 11 already have WebView2; on older builds install once the [Evergreen runtime](https://developer.microsoft.com/microsoft-edge/webview2/). |
 
 </details>
+
+<details>
+<summary><b>macOS — all packages</b></summary>
+
+| Package | File | Command | Notes |
+| --- | --- | --- | --- |
+| **DMG (Apple Silicon)** | `Inlay_<version>_aarch64.dmg` | drag to Applications | For M1 / M2 / M3 / M4 Macs. |
+| **DMG (Intel)** | `Inlay_<version>_x64.dmg` | drag to Applications | For pre-Apple-Silicon Macs. |
+
+If macOS says Inlay can't be opened, run once from the Terminal:
+
+```bash
+xattr -cr /Applications/Inlay.app
+open /Applications/Inlay.app
+```
+
+It clears the quarantine flag Gatekeeper set on the download.
+
+</details>
+
+<details>
+<summary><b>Linux — all packages</b></summary>
+
+| Package | File | Command | Notes |
+| --- | --- | --- | --- |
+| **AppImage** | `Inlay_<version>_amd64.AppImage` | `chmod +x Inlay_<version>_amd64.AppImage && ./Inlay_<version>_amd64.AppImage` | Universal. Debian / Ubuntu 22.04+ need `libfuse2` (`sudo apt install libfuse2`). No FUSE? Add `--appimage-extract-and-run`. AppImageUpdate works with it. |
+| **Debian package** | `Inlay_<version>_amd64.deb` | `sudo apt install ./Inlay_<version>_amd64.deb` | Debian, Ubuntu, Mint, Pop!_OS, elementary. |
+| **RPM package** | `Inlay-<version>-1.x86_64.rpm` | `sudo dnf install ./Inlay-<version>-1.x86_64.rpm` | Fedora, RHEL, Rocky, Alma, openSUSE. |
+
+</details>
+
+Inlay is developed and used on Windows. The macOS and Linux builds come from the same code but get less testing: [reports](https://github.com/TonyMontania/Inlay/issues) are welcome.
 
 Building from source? See [CONTRIBUTING.md](CONTRIBUTING.md#running-locally).
 

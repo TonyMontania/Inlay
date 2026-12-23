@@ -14,7 +14,7 @@ sudo apt install libwebkit2gtk-4.1-dev librsvg2-dev patchelf
 npm install
 npm run tauri dev                          # the app
 npm run dev                                # only the interface, in a browser: http://localhost:1440
-npx tauri build --bundles nsis             # Windows installer (app,dmg on macOS · deb,rpm,appimage on Linux)
+npx tauri build --bundles nsis,msi         # Windows installers (app,dmg on macOS · deb,rpm,appimage on Linux)
 ```
 
 In the browser, `await __inlay.sample("cd")` in the console loads a test album (also `dvd`, `bluray`, `vinyl`, `cassette`). Tidy folders and the reloading of edited scans need the desktop app.
@@ -59,9 +59,16 @@ With `npm run dev` running, `node dev/screenshots.mjs` takes them in Edge or Chr
 
 ## Releases
 
-1. Set the version in `package.json`, `src-tauri/Cargo.toml` and `src-tauri/tauri.conf.json`, and name it in `CHANGELOG.md`.
-2. Run the **Build** workflow and download its files.
-3. Create the release by hand with those files.
+1. Set the version in `package.json`, `src-tauri/Cargo.toml` and `src-tauri/tauri.conf.json`, and write its `## v<version>` section in `CHANGELOG.md`.
+2. To try the builds first, run the **Release** workflow by hand: it leaves the files in the run and publishes nothing.
+3. Create a draft release for the tag and push the tag:
+
+```bash
+gh release create v0.1.0 --draft --title v0.1.0 --notes "…"   # so the release is yours, not the bot's
+git tag v0.1.0 && git push origin v0.1.0
+```
+
+The workflow builds every package, opens the app on each system, and only if all of that works fills the draft and publishes it.
 
 ## Style
 

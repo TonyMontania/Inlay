@@ -52,22 +52,54 @@ Soltá la carpeta con los scans de un álbum · aparece la caja de verdad, con s
 
 | Sistema | Lo más rápido |
 | --- | --- |
-| **Windows** | [`.zip` portable](https://github.com/TonyMontania/Inlay/releases/latest) — o el instalador `-setup.exe` |
-| **macOS** | [`.dmg`](https://github.com/TonyMontania/Inlay/releases/latest) — uno solo para Apple Silicon e Intel |
+| **Windows** | [Instalador `-setup.exe`](https://github.com/TonyMontania/Inlay/releases/latest) — o el `.zip` portable |
+| **macOS** | [`.dmg`](https://github.com/TonyMontania/Inlay/releases/latest) — `aarch64` para Apple Silicon, `x64` para Intel |
 | **Linux** | [`.AppImage`](https://github.com/TonyMontania/Inlay/releases/latest), `.deb` o `.rpm` |
 
-Los programas no están firmados: Windows SmartScreen y macOS Gatekeeper muestran un aviso la primera vez.
+Los programas no están firmados: Windows SmartScreen y macOS Gatekeeper muestran un aviso la primera vez. Abajo está el detalle de cada paquete.
 
 <details>
-<summary><b>Notas para cada sistema</b></summary>
+<summary><b>Windows — todos los paquetes</b></summary>
 
-- **Windows** — extraé el ZIP donde quieras (una carpeta, otro disco, un pendrive) y abrí `Inlay.exe`. Windows 10 21H2+ y Windows 11 ya traen WebView2; en versiones anteriores instalá una vez el [Evergreen runtime](https://developer.microsoft.com/microsoft-edge/webview2/).
-- **macOS** — arrastrá Inlay a Aplicaciones. Si macOS dice que no se puede abrir, ejecutá una vez `xattr -cr /Applications/Inlay.app` en la Terminal: quita la marca de cuarentena de la descarga.
-- **Linux** — dale permiso al AppImage con `chmod +x` y abrilo. Ubuntu 22.04+ necesita `libfuse2`; sin FUSE, agregá `--appimage-extract-and-run`.
-
-Inlay se desarrolla y se usa en Windows. Las versiones de macOS y Linux salen del mismo código pero están menos probadas: los [avisos](https://github.com/TonyMontania/Inlay/issues) son bienvenidos.
+| Paquete | Archivo | Comando | Notas |
+| --- | --- | --- | --- |
+| **Instalador NSIS** | `Inlay_<version>_x64-setup.exe` | doble clic | Solo para tu usuario, sin permisos de administrador. El recomendado. |
+| **Instalador MSI** | `Inlay_<version>_x64_en-US.msi` | `msiexec /i Inlay_<version>_x64_en-US.msi /qb` | Para instalar en muchas PC (directivas de grupo, SCCM, Intune). |
+| **ZIP portable** | `Inlay_<version>_windows-portable.zip` | extraer y abrir `Inlay.exe` | Donde quieras: una carpeta, otro disco, un pendrive. Windows 10 21H2+ y Windows 11 ya traen WebView2; en versiones anteriores instalá una vez el [Evergreen runtime](https://developer.microsoft.com/microsoft-edge/webview2/). |
 
 </details>
+
+<details>
+<summary><b>macOS — todos los paquetes</b></summary>
+
+| Paquete | Archivo | Comando | Notas |
+| --- | --- | --- | --- |
+| **DMG (Apple Silicon)** | `Inlay_<version>_aarch64.dmg` | arrastrar a Aplicaciones | Para Macs M1 / M2 / M3 / M4. |
+| **DMG (Intel)** | `Inlay_<version>_x64.dmg` | arrastrar a Aplicaciones | Para Macs anteriores, con Intel. |
+
+Si macOS dice que Inlay no se puede abrir, ejecutá una vez en la Terminal:
+
+```bash
+xattr -cr /Applications/Inlay.app
+open /Applications/Inlay.app
+```
+
+Quita la marca de cuarentena que Gatekeeper le pone a la descarga.
+
+</details>
+
+<details>
+<summary><b>Linux — todos los paquetes</b></summary>
+
+| Paquete | Archivo | Comando | Notas |
+| --- | --- | --- | --- |
+| **AppImage** | `Inlay_<version>_amd64.AppImage` | `chmod +x Inlay_<version>_amd64.AppImage && ./Inlay_<version>_amd64.AppImage` | Universal. Debian / Ubuntu 22.04+ necesitan `libfuse2` (`sudo apt install libfuse2`). ¿Sin FUSE? Agregá `--appimage-extract-and-run`. Funciona con AppImageUpdate. |
+| **Paquete Debian** | `Inlay_<version>_amd64.deb` | `sudo apt install ./Inlay_<version>_amd64.deb` | Debian, Ubuntu, Mint, Pop!_OS, elementary. |
+| **Paquete RPM** | `Inlay-<version>-1.x86_64.rpm` | `sudo dnf install ./Inlay-<version>-1.x86_64.rpm` | Fedora, RHEL, Rocky, Alma, openSUSE. |
+
+</details>
+
+Inlay se desarrolla y se usa en Windows. Las versiones de macOS y Linux salen del mismo código pero están menos probadas: los [avisos](https://github.com/TonyMontania/Inlay/issues) son bienvenidos.
 
 ¿Querés compilarlo? Mirá [CONTRIBUTING.md](CONTRIBUTING.md#running-locally) (en inglés).
 

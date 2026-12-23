@@ -1,8 +1,8 @@
 # Changelog
 
-What changed in each version of Inlay, as you'd notice it in the app.
+What changed in each version of Inlay, as you'd notice it in the app. Each `## v<version>` section is the text of that version's [release](https://github.com/TonyMontania/Inlay/releases).
 
-## 0.1.0 (not released yet)
+## v0.1.0
 
 The first public version.
 
